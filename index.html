@@ -3,27 +3,43 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Muna Baltina</title>
+<title>Muna Baltna</title>
 <style>
+  * { box-sizing: border-box; }
   body { font-family: sans-serif; margin: 0; background: #fff8ee; color: #3b2a1a; }
-  header { background: #b5481b; color: white; padding: 20px; text-align: center; }
-  header h1 { margin: 0 0 6px 0; }
-  .langs { margin-top: 10px; }
-  .langs button { margin: 0 4px; padding: 6px 12px; border: none; border-radius: 6px; background: #ffd9a8; cursor: pointer; font-size: 15px; }
-  .langs button.active { background: #ffffff; font-weight: bold; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; padding: 16px; }
-  .card { background: white; border-radius: 10px; padding: 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.12); text-align: center; }
-  .card .name { font-size: 18px; font-weight: bold; margin-bottom: 6px; }
-  .card .price { color: #b5481b; margin-bottom: 10px; }
-  .card a { display: inline-block; background: #2a9d3f; color: white; padding: 8px 14px; border-radius: 6px; text-decoration: none; }
-  .order-all { text-align: center; padding: 10px 16px 30px; }
-  .order-all a { background: #229ed9; color: white; padding: 12px 22px; border-radius: 8px; text-decoration: none; font-size: 17px; }
+  header { background: linear-gradient(135deg, #b5481b, #e07a2f); color: white; padding: 22px 16px; text-align: center; }
+  header h1 { margin: 0 0 4px 0; font-size: 28px; }
+  .langs { margin-top: 12px; }
+  .langs button { margin: 0 3px; padding: 7px 13px; border: none; border-radius: 20px; background: rgba(255,255,255,0.3); color: white; cursor: pointer; font-size: 15px; }
+  .langs button.active { background: white; color: #b5481b; font-weight: bold; }
+  .tabs { display: flex; justify-content: center; gap: 8px; padding: 12px; }
+  .tabs button { padding: 9px 16px; border: 2px solid #b5481b; background: white; color: #b5481b; border-radius: 8px; cursor: pointer; font-size: 15px; }
+  .tabs button.active { background: #b5481b; color: white; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; padding: 12px 16px; }
+  .card { background: white; border-radius: 12px; padding: 14px 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.12); text-align: center; transition: transform 0.15s; }
+  .card:hover { transform: translateY(-3px); }
+  .card .icon { font-size: 34px; }
+  .card .name { font-size: 17px; font-weight: bold; margin: 4px 0; }
+  .card .price { color: #b5481b; margin-bottom: 8px; }
+  .qty { display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .qty button { width: 34px; height: 34px; border: none; border-radius: 50%; background: #2a9d3f; color: white; font-size: 20px; cursor: pointer; }
+  .qty span { min-width: 34px; font-weight: bold; }
+  .panel { max-width: 560px; margin: 0 auto; padding: 14px 16px 30px; }
+  .panel input, .panel textarea { width: 100%; padding: 11px; margin: 6px 0; border: 1px solid #ccb; border-radius: 8px; font-size: 16px; font-family: inherit; }
+  .panel textarea { min-height: 120px; }
+  .panel label { font-weight: bold; display: block; margin-top: 8px; }
+  .summary { background: white; border-radius: 10px; padding: 12px; margin: 10px 0; }
+  .big { display: block; width: 100%; padding: 14px; border: none; border-radius: 10px; background: #229ed9; color: white; font-size: 18px; cursor: pointer; margin-top: 10px; }
+  .big:disabled { background: #aaa; }
+  .msg { background: #e5f6e8; border: 1px solid #2a9d3f; border-radius: 10px; padding: 14px; margin: 14px 0; }
+  .err { background: #fde8e8; border: 1px solid #c33; }
+  .hidden { display: none; }
   footer { text-align: center; padding: 14px; font-size: 14px; color: #7a6a5a; }
 </style>
 </head>
 <body>
 <header>
-  <h1>Muna Baltina</h1>
+  <h1>Muna Baltna</h1>
   <div id="tagline"></div>
   <div class="langs">
     <button id="btn-am" onclick="setLang('am')">አማርኛ</button>
@@ -32,65 +48,237 @@
   </div>
 </header>
 
-<div class="grid" id="grid"></div>
+<div class="tabs">
+  <button id="tab-shop" onclick="showTab('shop')"></button>
+  <button id="tab-custom" onclick="showTab('custom')"></button>
+</div>
 
-<div class="order-all"><a id="orderAll" href="#" target="_blank"></a></div>
+<div id="shop">
+  <div class="grid" id="grid"></div>
+  <div class="panel">
+    <div class="summary" id="cartSummary"></div>
+    <div id="checkout" class="hidden">
+      <label id="lbl-name"></label><input id="f-name" type="text">
+      <label id="lbl-phone"></label><input id="f-phone" type="tel">
+      <label id="lbl-addr"></label><input id="f-addr" type="text">
+      <button class="big" id="sendBtn" onclick="sendCart()"></button>
+    </div>
+    <div id="cartResult"></div>
+  </div>
+</div>
+
+<div id="custom" class="hidden">
+  <div class="panel">
+    <p id="customHelp"></p>
+    <textarea id="c-text"></textarea>
+    <label id="lbl-cname"></label><input id="c-name" type="text">
+    <label id="lbl-cphone"></label><input id="c-phone" type="tel">
+    <button class="big" id="customBtn" onclick="sendCustom()"></button>
+    <div id="customResult"></div>
+  </div>
+</div>
 
 <footer id="footer"></footer>
 
 <script>
-  var BOT = "Muna_Baltna_bot";
+  // Your order service address goes here (from the Cloudflare worker)
+  var ORDER_URL = "";
 
   // Prices in birr per kilo. Change them here.
   var PRODUCTS = [
-    { price: 260,  am: "ነጭ ሽሮ",     om: "Shiroo adii",     en: "White shiro" },
-    { price: 300,  am: "ምጥን ሽሮ",     om: "Shiroo mixxiin",  en: "Mixed shiro" },
-    { price: 1000, am: "በርበረ",      om: "Barbaree",        en: "Berbere" },
-    { price: 800,  am: "ሚጥሚጣ",      om: "Mitmita",         en: "Mitmita" },
-    { price: 200,  am: "በሶ",         om: "Qamadii",         en: "Besso" },
-    { price: 240,  am: "አጥሚት እሕል", om: "Atmiit",       en: "Atmit grain mix" },
-    { price: 200,  am: "ገንፎ እሕል",  om: "Ganfoo",          en: "Genfo grain mix" },
-    { price: 480,  am: "አብሽ",        om: "Abishaa",         en: "Abish (fenugreek)" },
-    { price: 220,  am: "ስልጆ",        om: "Silxoo",          en: "Silijo" },
-    { price: 280,  am: "ሽምብራ ዱቱት", om: "Daakuu shumbura", en: "Chickpea flour" },
-    { price: 240,  am: "አተር ክክ",    om: "Atara kiikii",    en: "Split peas" },
-    { price: 180,  am: "ባቄላ ክክ",    om: "Baaqelaa kiikii", en: "Split fava beans" }
+    { id: "p1", icon: "🫘", price: 260,  am: "ነጭ ሽሮ",       om: "Shiroo adii",     en: "White shiro" },
+    { id: "p2", icon: "🫘", price: 300,  am: "ምጥን ሽሮ",       om: "Shiroo mixxiin",  en: "Mixed shiro" },
+    { id: "p3", icon: "🌶️", price: 1000, am: "በርበሬ",        om: "Barbaree",        en: "Berbere" },
+    { id: "p4", icon: "🌶️", price: 800,  am: "ሚጥሚጣ",        om: "Mitmita",         en: "Mitmita" },
+    { id: "p5", icon: "🌾", price: 200,  am: "በሶ",           om: "Qamadii",         en: "Besso" },
+    { id: "p6", icon: "🌾", price: 240,  am: "አጥሚት እሕል",   om: "Atmiit",          en: "Atmit grain mix" },
+    { id: "p7", icon: "🌾", price: 200,  am: "ገንፎ እሕል",    om: "Ganfoo",          en: "Genfo grain mix" },
+    { id: "p8", icon: "🌱", price: 480,  am: "አብሽ",          om: "Abishaa",         en: "Abish (fenugreek)" },
+    { id: "p9", icon: "🌱", price: 220,  am: "ስልጆ",          om: "Silxoo",          en: "Silijo" },
+    { id: "p10", icon: "🫘", price: 280, am: "ሽምብራ ዱቄት",   om: "Daakuu shumbura", en: "Chickpea flour" },
+    { id: "p11", icon: "🫘", price: 240, am: "አተር ክክ",      om: "Atara kiikii",    en: "Split peas" },
+    { id: "p12", icon: "🫘", price: 180, am: "ባቄላ ክክ",      om: "Baaqelaa kiikii", en: "Split fava beans" }
   ];
 
   var TEXT = {
-    am: { tagline: "ሳትነካባቸው የተፈጥሮ ባልትና", per: "ብር በኪሎ", order: "እዘዝ", all: "በቴሌግራም ያዘዙ", footer: "ከፍቼ የሚቀርብ ባልትና • ትዕዛዝ በቴሌግራም ብባይየን" },
-    om: { tagline: "Baltina uumamaa", per: "birrii kiiloodhaaf", order: "Ajaji", all: "Telegiraamiin ajajaa", footer: "Fiichee • Telegiraamiin ajajaa" },
-    en: { tagline: "Natural homemade baltina", per: "birr per kilo", order: "Order", all: "Order on Telegram", footer: "Fiche • Order on Telegram" }
+    am: {
+      tagline: "ንጹህ የቤት ባልትና", per: "ብር በኪሎ", shop: "ምርቶች", custom: "ልዩ ቅንብር",
+      empty: "ቅርጠትዎ ባዶ ነው። + ንካ ያዘዙ።", total: "አጥቀላይ", kg: "ኪሎ",
+      name: "ስም", phone: "ስልክ ቁጥር", addr: "አድራሻ (ከተማ፣ ስፍራ)", send: "ትዕዛዙን ላክ",
+      customHelp: "የሚፈለገውን ልዩ ቅንብር ይጻፉ። ለምሳሌ፣ ለአራስ ገንፎ፣ አጥሚት እና በሶ እንደምን እና ስንት ኪሎ። ዋጋውን እንነግርዎታለን።",
+      customPlaceholder: "የሚፈለገውን ልዩ ቅንብር እዚህ ይጻፉ...",
+      okOrder: "ትዕዛዝዎ ደርሶናል። እቃው ከተገኘ በአንድ ሰዓት ውስጥ በስልክ ወይም በቴሌግራም እናሳውቃቲዎታለን። እቃው ከለለ አዘጋጅተን እናደርስሎታለን።",
+      okCustom: "ጥያቄዎ ደርሶናል። ዋጋውን በስልክ ወይም በቴሌግራም እናሳውቅዎታለን።",
+      err: "ይቅርታ፣ አልተላከም። እባክዎ እንደገና ይሞክሩ።", needFields: "እባክዎ ስም፣ ስልክ እና አድራሻ ይሙሉ።",
+      footer: "ከፍቼ ከተማ • ሙና ባልትና"
+    },
+    om: {
+      tagline: "Baltina mana keessaa qulqulluu", per: "birrii kiiloodhaaf", shop: "Oomishoota", custom: "Makaa addaa",
+      empty: "Gaarii kee duwwaadha. + tuqii ajajaa.", total: "Waliigala", kg: "kiiloo",
+      name: "Maqaa", phone: "Lakkoofsa bilbilaa", addr: "Teessoo (magaalaa, naannoo)", send: "Ajaja ergi",
+      customHelp: "Makaa barbaaddan barreessaa. Fakkeenyaaf, ciree ykn ganfoo, atmiit fi qamadii maal fi kiiloo meeqa. Gatii isiniif himna.",
+      customPlaceholder: "Makaa barbaaddan asitti barreessaa...",
+      okOrder: "Ajajni keessan nu ga'eera. Oomishni yoo jiraate sa'aatii tokko keessatti bilbilaan ykn Telegiraamiin isin beeksifna.",
+      okCustom: "Gaaffiin keessan nu ga'eera. Gatii bilbilaan ykn Telegiraamiin isiniif himna.",
+      err: "Dhiifama, hin ergamne. Maaloo irra deebi'aa yaalaa.", needFields: "Maaloo maqaa, bilbila fi teessoo guutaa.",
+      footer: "Fiichee • Muuna Baltina"
+    },
+    en: {
+      tagline: "Pure homemade baltina", per: "birr per kilo", shop: "Products", custom: "Custom mix",
+      empty: "Your cart is empty. Tap + to add.", total: "Total", kg: "kg",
+      name: "Name", phone: "Phone number", addr: "Address (town, area)", send: "Send order",
+      customHelp: "Describe the mix you need, for example for a new mother: which grains and how many kilos. We will tell you the price.",
+      customPlaceholder: "Write your custom mix here...",
+      okOrder: "We got your order. If it is in stock we will tell you within one hour by phone or Telegram.",
+      okCustom: "We got your request. We will tell you the price by phone or Telegram.",
+      err: "Sorry, it was not sent. Please try again.", needFields: "Please fill in name, phone and address.",
+      footer: "Fiche • Muna Baltina"
+    }
   };
 
-  function botLink(text) {
-    return "https://t.me/" + BOT + "?start=web";
+  var lang = "am";
+  var cart = {};
+
+  function t(k) { return TEXT[lang][k]; }
+
+  function setLang(l) {
+    lang = l;
+    document.documentElement.lang = l;
+    ["am", "om", "en"].forEach(function (x) {
+      document.getElementById("btn-" + x).className = (x === l) ? "active" : "";
+    });
+    document.getElementById("tagline").textContent = t("tagline");
+    document.getElementById("tab-shop").textContent = t("shop");
+    document.getElementById("tab-custom").textContent = t("custom");
+    document.getElementById("lbl-name").textContent = t("name");
+    document.getElementById("lbl-phone").textContent = t("phone");
+    document.getElementById("lbl-addr").textContent = t("addr");
+    document.getElementById("lbl-cname").textContent = t("name");
+    document.getElementById("lbl-cphone").textContent = t("phone");
+    document.getElementById("sendBtn").textContent = t("send");
+    document.getElementById("customBtn").textContent = t("send");
+    document.getElementById("customHelp").textContent = t("customHelp");
+    document.getElementById("c-text").placeholder = t("customPlaceholder");
+    document.getElementById("footer").textContent = t("footer");
+    renderGrid();
+    renderCart();
   }
 
-  function setLang(lang) {
-    var t = TEXT[lang];
-    document.documentElement.lang = lang;
-    document.getElementById("tagline").textContent = t.tagline;
-    document.getElementById("footer").textContent = t.footer;
-    var all = document.getElementById("orderAll");
-    all.textContent = t.all;
-    all.href = botLink();
+  function showTab(name) {
+    document.getElementById("shop").className = (name === "shop") ? "" : "hidden";
+    document.getElementById("custom").className = (name === "custom") ? "" : "hidden";
+    document.getElementById("tab-shop").className = (name === "shop") ? "active" : "";
+    document.getElementById("tab-custom").className = (name === "custom") ? "active" : "";
+  }
+
+  function renderGrid() {
     var grid = document.getElementById("grid");
     grid.innerHTML = "";
     PRODUCTS.forEach(function (p) {
+      var q = cart[p.id] || 0;
       var card = document.createElement("div");
       card.className = "card";
       card.innerHTML =
+        '<div class="icon">' + p.icon + '</div>' +
         '<div class="name">' + p[lang] + '</div>' +
-        '<div class="price">' + p.price + ' ' + t.per + '</div>' +
-        '<a href="' + botLink() + '" target="_blank">' + t.order + '</a>';
+        '<div class="price">' + p.price + ' ' + t("per") + '</div>' +
+        '<div class="qty">' +
+        '<button onclick="change(\'' + p.id + '\', -1)">-</button>' +
+        '<span>' + q + '</span>' +
+        '<button onclick="change(\'' + p.id + '\', 1)">+</button>' +
+        '</div>';
       grid.appendChild(card);
-    });
-    ["am", "om", "en"].forEach(function (l) {
-      document.getElementById("btn-" + l).className = (l === lang) ? "active" : "";
     });
   }
 
+  function change(id, delta) {
+    var q = (cart[id] || 0) + delta;
+    if (q < 0) q = 0;
+    if (q === 0) { delete cart[id]; } else { cart[id] = q; }
+    renderGrid();
+    renderCart();
+  }
+
+  function cartLines() {
+    var lines = [];
+    var total = 0;
+    PRODUCTS.forEach(function (p) {
+      if (cart[p.id]) {
+        var sum = cart[p.id] * p.price;
+        total += sum;
+        lines.push({ name: p.en, kilos: cart[p.id], price: p.price, sum: sum, label: p[lang] });
+      }
+    });
+    return { lines: lines, total: total };
+  }
+
+  function renderCart() {
+    var c = cartLines();
+    var box = document.getElementById("cartSummary");
+    var checkout = document.getElementById("checkout");
+    if (c.lines.length === 0) {
+      box.textContent = t("empty");
+      checkout.className = "hidden";
+      return;
+    }
+    var html = "";
+    c.lines.forEach(function (l) {
+      html += '<div>' + l.label + ' - ' + l.kilos + ' ' + t("kg") + ' = ' + l.sum + '</div>';
+    });
+    html += '<hr><b>' + t("total") + ': ' + c.total + '</b>';
+    box.innerHTML = html;
+    checkout.className = "";
+  }
+
+  function post(payload, resultId, okKey, btnId) {
+    var result = document.getElementById(resultId);
+    var btn = document.getElementById(btnId);
+    btn.disabled = true;
+    if (!ORDER_URL) {
+      result.innerHTML = '<div class="msg">' + t(okKey) + '</div>';
+      btn.disabled = false;
+      return;
+    }
+    fetch(ORDER_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    }).then(function (r) {
+      if (!r.ok) { throw new Error("bad"); }
+      result.innerHTML = '<div class="msg">' + t(okKey) + '</div>';
+      btn.disabled = false;
+    }).catch(function () {
+      result.innerHTML = '<div class="msg err">' + t("err") + '</div>';
+      btn.disabled = false;
+    });
+  }
+
+  function sendCart() {
+    var name = document.getElementById("f-name").value.trim();
+    var phone = document.getElementById("f-phone").value.trim();
+    var addr = document.getElementById("f-addr").value.trim();
+    if (!name || !phone || !addr) {
+      document.getElementById("cartResult").innerHTML = '<div class="msg err">' + t("needFields") + '</div>';
+      return;
+    }
+    var c = cartLines();
+    post({ type: "order", name: name, phone: phone, address: addr, items: c.lines, total: c.total, lang: lang },
+         "cartResult", "okOrder", "sendBtn");
+  }
+
+  function sendCustom() {
+    var text = document.getElementById("c-text").value.trim();
+    var name = document.getElementById("c-name").value.trim();
+    var phone = document.getElementById("c-phone").value.trim();
+    if (!text || !name || !phone) {
+      document.getElementById("customResult").innerHTML = '<div class="msg err">' + t("needFields") + '</div>';
+      return;
+    }
+    post({ type: "custom", name: name, phone: phone, text: text, lang: lang },
+         "customResult", "okCustom", "customBtn");
+  }
+
+  showTab("shop");
   setLang("am");
 </script>
 </body>
