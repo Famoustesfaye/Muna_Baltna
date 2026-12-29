@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Muna Baltina</title>
+<style>
+  body { font-family: sans-serif; margin: 0; background: #fff8ee; color: #3b2a1a; }
+  header { background: #b5481b; color: white; padding: 20px; text-align: center; }
+  header h1 { margin: 0 0 6px 0; }
+  .langs { margin-top: 10px; }
+  .langs button { margin: 0 4px; padding: 6px 12px; border: none; border-radius: 6px; background: #ffd9a8; cursor: pointer; font-size: 15px; }
+  .langs button.active { background: #ffffff; font-weight: bold; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; padding: 16px; }
+  .card { background: white; border-radius: 10px; padding: 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.12); text-align: center; }
+  .card .name { font-size: 18px; font-weight: bold; margin-bottom: 6px; }
+  .card .price { color: #b5481b; margin-bottom: 10px; }
+  .card a { display: inline-block; background: #2a9d3f; color: white; padding: 8px 14px; border-radius: 6px; text-decoration: none; }
+  .order-all { text-align: center; padding: 10px 16px 30px; }
+  .order-all a { background: #229ed9; color: white; padding: 12px 22px; border-radius: 8px; text-decoration: none; font-size: 17px; }
+  footer { text-align: center; padding: 14px; font-size: 14px; color: #7a6a5a; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Muna Baltina</h1>
+  <div id="tagline"></div>
+  <div class="langs">
+    <button id="btn-am" onclick="setLang('am')">አማርኛ</button>
+    <button id="btn-om" onclick="setLang('om')">Afaan Oromoo</button>
+    <button id="btn-en" onclick="setLang('en')">English</button>
+  </div>
+</header>
+
+<div class="grid" id="grid"></div>
+
+<div class="order-all"><a id="orderAll" href="#" target="_blank"></a></div>
+
+<footer id="footer"></footer>
+
+<script>
+  var BOT = "Muna_Baltna_bot";
+
+  // Prices in birr per kilo. Change them here.
+  var PRODUCTS = [
+    { price: 260,  am: "ነጭ ሽሮ",     om: "Shiroo adii",     en: "White shiro" },
+    { price: 300,  am: "ምጥን ሽሮ",     om: "Shiroo mixxiin",  en: "Mixed shiro" },
+    { price: 1000, am: "በርበረ",      om: "Barbaree",        en: "Berbere" },
+    { price: 800,  am: "ሚጥሚጣ",      om: "Mitmita",         en: "Mitmita" },
+    { price: 200,  am: "በሶ",         om: "Qamadii",         en: "Besso" },
+    { price: 240,  am: "አጥሚት እሕል", om: "Atmiit",       en: "Atmit grain mix" },
+    { price: 200,  am: "ገንፎ እሕል",  om: "Ganfoo",          en: "Genfo grain mix" },
+    { price: 480,  am: "አብሽ",        om: "Abishaa",         en: "Abish (fenugreek)" },
+    { price: 220,  am: "ስልጆ",        om: "Silxoo",          en: "Silijo" },
+    { price: 280,  am: "ሽምብራ ዱቱት", om: "Daakuu shumbura", en: "Chickpea flour" },
+    { price: 240,  am: "አተር ክክ",    om: "Atara kiikii",    en: "Split peas" },
+    { price: 180,  am: "ባቄላ ክክ",    om: "Baaqelaa kiikii", en: "Split fava beans" }
+  ];
+
+  var TEXT = {
+    am: { tagline: "ሳትነካባቸው የተፈጥሮ ባልትና", per: "ብር በኪሎ", order: "እዘዝ", all: "በቴሌግራም ያዘዙ", footer: "ከፍቼ የሚቀርብ ባልትና • ትዕዛዝ በቴሌግራም ብባይየን" },
+    om: { tagline: "Baltina uumamaa", per: "birrii kiiloodhaaf", order: "Ajaji", all: "Telegiraamiin ajajaa", footer: "Fiichee • Telegiraamiin ajajaa" },
+    en: { tagline: "Natural homemade baltina", per: "birr per kilo", order: "Order", all: "Order on Telegram", footer: "Fiche • Order on Telegram" }
+  };
+
+  function botLink(text) {
+    return "https://t.me/" + BOT + "?start=web";
+  }
+
+  function setLang(lang) {
+    var t = TEXT[lang];
+    document.documentElement.lang = lang;
+    document.getElementById("tagline").textContent = t.tagline;
+    document.getElementById("footer").textContent = t.footer;
+    var all = document.getElementById("orderAll");
+    all.textContent = t.all;
+    all.href = botLink();
+    var grid = document.getElementById("grid");
+    grid.innerHTML = "";
+    PRODUCTS.forEach(function (p) {
+      var card = document.createElement("div");
+      card.className = "card";
+      card.innerHTML =
+        '<div class="name">' + p[lang] + '</div>' +
+        '<div class="price">' + p.price + ' ' + t.per + '</div>' +
+        '<a href="' + botLink() + '" target="_blank">' + t.order + '</a>';
+      grid.appendChild(card);
+    });
+    ["am", "om", "en"].forEach(function (l) {
+      document.getElementById("btn-" + l).className = (l === lang) ? "active" : "";
+    });
+  }
+
+  setLang("am");
+</script>
+</body>
+</html>
