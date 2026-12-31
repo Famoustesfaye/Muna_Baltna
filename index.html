@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Muna Baltna</title>
+<title>Muna Baltina</title>
 <style>
-  * { box-sizing: border-box; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body { font-family: sans-serif; margin: 0; background: #fff8ee; color: #3b2a1a; }
   header { background: linear-gradient(135deg, #b5481b, #e07a2f); color: white; padding: 22px 16px; text-align: center; }
   header h1 { margin: 0 0 4px 0; font-size: 28px; }
@@ -15,15 +15,29 @@
   .tabs { display: flex; justify-content: center; gap: 8px; padding: 12px; }
   .tabs button { padding: 9px 16px; border: 2px solid #b5481b; background: white; color: #b5481b; border-radius: 8px; cursor: pointer; font-size: 15px; }
   .tabs button.active { background: #b5481b; color: white; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; padding: 12px 16px; }
-  .card { background: white; border-radius: 12px; padding: 14px 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.12); text-align: center; transition: transform 0.15s; }
-  .card:hover { transform: translateY(-3px); }
-  .card .icon { font-size: 34px; }
-  .card .name { font-size: 17px; font-weight: bold; margin: 4px 0; }
-  .card .price { color: #b5481b; margin-bottom: 8px; }
+  .hint { text-align: center; font-size: 14px; color: #7a6a5a; padding: 0 12px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; padding: 12px 16px; }
+  .card { background: white; border-radius: 14px; padding: 12px 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.12); text-align: center; }
+  .name { font-size: 17px; font-weight: bold; margin: 6px 0 2px; }
+  .price { color: #b5481b; margin-bottom: 8px; }
   .qty { display: flex; align-items: center; justify-content: center; gap: 8px; }
-  .qty button { width: 34px; height: 34px; border: none; border-radius: 50%; background: #2a9d3f; color: white; font-size: 20px; cursor: pointer; }
+  .qty button { width: 36px; height: 36px; border: none; border-radius: 50%; background: #2a9d3f; color: white; font-size: 20px; cursor: pointer; }
   .qty span { min-width: 34px; font-weight: bold; }
+
+  .stage { position: relative; width: 100%; height: 130px; border-radius: 10px; background: #f6ead6; overflow: hidden; cursor: pointer; }
+  .stage img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; z-index: 5; }
+  .pouch { position: absolute; left: 50%; bottom: 8px; width: 64px; height: 78px; margin-left: -32px; border-radius: 8px 8px 12px 12px; background: rgba(255,255,255,0.55); border: 2px solid rgba(120,100,80,0.5); overflow: hidden; }
+  .fill { position: absolute; left: 0; right: 0; bottom: 0; height: 12%; background: var(--c); transition: height 1.8s ease-in; }
+  .seal { position: absolute; left: -2px; right: -2px; top: -2px; height: 10px; background: repeating-linear-gradient(90deg, #888 0 4px, #bbb 4px 8px); transform: scaleY(0); transform-origin: top; transition: transform 0.4s ease; }
+  .playing .fill { height: 82%; }
+  .sealed .seal { transform: scaleY(1); }
+  .grain { position: absolute; top: 14px; width: 5px; height: 5px; border-radius: 50%; background: var(--c); opacity: 0; }
+  .playing .grain { animation: fall 1.6s ease-in infinite; }
+  @keyframes fall { 0% { transform: translateY(0); opacity: 0; } 10% { opacity: 1; } 100% { transform: translateY(90px); opacity: 0.9; } }
+  .sifter { position: absolute; top: 4px; left: 50%; width: 70px; height: 14px; margin-left: -35px; border-radius: 7px; background: #9b7b55; }
+  .playing .sifter { animation: shake 0.25s linear infinite; }
+  @keyframes shake { 0% { transform: translateX(-3px); } 50% { transform: translateX(3px); } 100% { transform: translateX(-3px); } }
+
   .panel { max-width: 560px; margin: 0 auto; padding: 14px 16px 30px; }
   .panel input, .panel textarea { width: 100%; padding: 11px; margin: 6px 0; border: 1px solid #ccb; border-radius: 8px; font-size: 16px; font-family: inherit; }
   .panel textarea { min-height: 120px; }
@@ -39,7 +53,7 @@
 </head>
 <body>
 <header>
-  <h1>Muna Baltna</h1>
+  <h1>Muna Baltina</h1>
   <div id="tagline"></div>
   <div class="langs">
     <button id="btn-am" onclick="setLang('am')">አማርኛ</button>
@@ -54,12 +68,13 @@
 </div>
 
 <div id="shop">
+  <div class="hint" id="hint"></div>
   <div class="grid" id="grid"></div>
   <div class="panel">
     <div class="summary" id="cartSummary"></div>
     <div id="checkout" class="hidden">
       <label id="lbl-name"></label><input id="f-name" type="text">
-      <label id="lbl-phone"></label><input id="f-phone" type="tel">
+      <label id="lbl-phone"></label><input id="f-phone" type="tel" inputmode="numeric" maxlength="10" placeholder="09XXXXXXXX">
       <label id="lbl-addr"></label><input id="f-addr" type="text">
       <button class="big" id="sendBtn" onclick="sendCart()"></button>
     </div>
@@ -72,7 +87,7 @@
     <p id="customHelp"></p>
     <textarea id="c-text"></textarea>
     <label id="lbl-cname"></label><input id="c-name" type="text">
-    <label id="lbl-cphone"></label><input id="c-phone" type="tel">
+    <label id="lbl-cphone"></label><input id="c-phone" type="tel" inputmode="numeric" maxlength="10" placeholder="09XXXXXXXX">
     <button class="big" id="customBtn" onclick="sendCustom()"></button>
     <div id="customResult"></div>
   </div>
@@ -81,39 +96,40 @@
 <footer id="footer"></footer>
 
 <script>
-  // Your order service address goes here (from the Cloudflare worker)
   var ORDER_URL = "https://muna-orders.tesfayefamous.workers.dev";
 
-  // Prices in birr per kilo. Change them here.
   var PRODUCTS = [
-    { id: "p1", icon: "🫘", price: 260,  am: "ነጭ ሽሮ",       om: "Shiroo adii",     en: "White shiro" },
-    { id: "p2", icon: "🫘", price: 300,  am: "ምጥን ሽሮ",       om: "Shiroo mixxiin",  en: "Mixed shiro" },
-    { id: "p3", icon: "🌶️", price: 1000, am: "በርበሬ",        om: "Barbaree",        en: "Berbere" },
-    { id: "p4", icon: "🌶️", price: 800,  am: "ሚጥሚጣ",        om: "Mitmita",         en: "Mitmita" },
-    { id: "p5", icon: "🌾", price: 200,  am: "በሶ",           om: "Qamadii",         en: "Besso" },
-    { id: "p6", icon: "🌾", price: 240,  am: "አጥሚት እሕል",   om: "Atmiit",          en: "Atmit grain mix" },
-    { id: "p7", icon: "🌾", price: 200,  am: "ገንፎ እሕል",    om: "Ganfoo",          en: "Genfo grain mix" },
-    { id: "p8", icon: "🌱", price: 480,  am: "አብሽ",          om: "Abishaa",         en: "Abish (fenugreek)" },
-    { id: "p9", icon: "🌱", price: 220,  am: "ስልጆ",          om: "Silxoo",          en: "Silijo" },
-    { id: "p10", icon: "🫘", price: 280, am: "ሽምብራ ዱቄት",   om: "Daakuu shumbura", en: "Chickpea flour" },
-    { id: "p11", icon: "🫘", price: 240, am: "አተር ክክ",      om: "Atara kiikii",    en: "Split peas" },
-    { id: "p12", icon: "🫘", price: 180, am: "ባቄላ ክክ",      om: "Baaqelaa kiikii", en: "Split fava beans" }
+    { id: "p1",  color: "#e9d9a6", price: 260,  am: "ነጭ ሽሮ",       om: "Shiroo adii",     en: "White shiro" },
+    { id: "p2",  color: "#d8a64a", price: 300,  am: "ምጥን ሽሮ",       om: "Shiroo mixxiin",  en: "Mixed shiro" },
+    { id: "p3",  color: "#a3220f", price: 1000, am: "በርበረ",        om: "Barbaree",        en: "Berbere" },
+    { id: "p4",  color: "#d4380d", price: 800,  am: "ሚጥሚጣ",        om: "Mitmita",         en: "Mitmita" },
+    { id: "p5",  color: "#c9a36b", price: 200,  am: "በሶ",           om: "Qamadii",         en: "Besso" },
+    { id: "p6",  color: "#b9935a", price: 240,  am: "አጥሚት እሕል",   om: "Atmiit",          en: "Atmit grain mix" },
+    { id: "p7",  color: "#ddc58e", price: 200,  am: "ገንፎ እሕል",    om: "Ganfoo",          en: "Genfo grain mix" },
+    { id: "p8",  color: "#c28b2e", price: 480,  am: "አብሽ",          om: "Abishaa",         en: "Abish (fenugreek)" },
+    { id: "p9",  color: "#a9b45c", price: 220,  am: "ስልጆ",          om: "Silxoo",          en: "Silijo" },
+    { id: "p10", color: "#e3c25f", price: 280,  am: "ሽምብራ ዱሄት",   om: "Daakuu shumbura", en: "Chickpea flour" },
+    { id: "p11", color: "#9fb35a", price: 240,  am: "አተር ክክ",      om: "Atara kiikii",    en: "Split peas" },
+    { id: "p12", color: "#cdb36a", price: 180,  am: "ባቄላ ክክ",      om: "Baaqelaa kiikii", en: "Split fava beans" }
   ];
 
   var TEXT = {
     am: {
-      tagline: "ንጹህ የቤት ባልትና", per: "ብር በኪሎ", shop: "ምርቶች", custom: "ልዩ ቅንብር",
+      tagline: "ንጭህ የቤት ባልትና", per: "ብር በኪሎ", shop: "ምርቶች", custom: "ልዩ ድብሲት",
+      hint: "ስዕሉን ነክተው እንዴት እንደሚዘገጃ ይመልከቱ።",
       empty: "ቅርጠትዎ ባዶ ነው። + ንካ ያዘዙ።", total: "አጥቀላይ", kg: "ኪሎ",
-      name: "ስም", phone: "ስልክ ቁጥር", addr: "አድራሻ (ከተማ፣ ስፍራ)", send: "ትዕዛዙን ላክ",
-      customHelp: "የሚፈለገውን ልዩ ቅንብር ይጻፉ። ለምሳሌ፣ ለአራስ ገንፎ፣ አጥሚት እና በሶ እንደምን እና ስንት ኪሎ። ዋጋውን እንነግርዎታለን።",
-      customPlaceholder: "የሚፈለገውን ልዩ ቅንብር እዚህ ይጻፉ...",
-      okOrder: "ትዕዛዝዎ ደርሶናል። እቃው ከተገኘ በአንድ ሰዓት ውስጥ በስልክ ወይም በቴሌግራም እናሳውቅዎታለን። እቃው ከሌለ አዘጋጅተን እናደርስሎታለን።",
-      okCustom: "ጥያቄዎ ደርሶናል። ዋጋውን በስልክ ወይም በቴሌግራም እናሳውቅዎታለን።",
-      err: "ይቅርታ፣ አልተላከም። እባክዎ እንደገና ይሞክሩ።", needFields: "እባክዎ ስም፣ ስልክ እና አድራሻ ይሙሉ።",
+      name: "ስም", phone: "ስልክ ቁጥር", addr: "አድራሻ (ከተማ፣ ሰፍራ)", send: "ትዕዛዙን ላክ",
+      customHelp: "የሚፍለገውን ድብሲት ይጻፉ። ለምሳሌ፣ ለአራስ ገንፎ፣ አጥሚት እና በሶ እንደምን እና ስንት ኪሎ። ዋጋውን እንነግርዎታለን።",
+      customPlaceholder: "የሚፍለገውን ድብሲት እዚህ ይጻፉ...",
+      okOrder: "ትዕዛዎ ደርሶናል። እቃው ከተገኛ በአንድ ሰዓት ውስጥ በስልክ ወይም በቴሌግራም እናሳውቃቲዎታለን።",
+      okCustom: "ጥያቄዎ ደርሶናል። ዋጋውን በስልክ ወይም በቴሌግራም እናሳውቃቲዎታለን።",
+      err: "ይቅርታ፣ አልተላከመም። እባክዎ እንደገና ይሞክሩ።", needFields: "እባክዎ ስም፣ ስልክ እና አድራሻ ይሞሉ።",
+      badPhone: "ስልክ ቁጥር በ 09 ወይም በ 07 ተጀምሮ 10 አሃዝ መሆን አለበት።",
       footer: "ከፍቼ ከተማ • ሙና ባልትና"
     },
     om: {
       tagline: "Baltina mana keessaa qulqulluu", per: "birrii kiiloodhaaf", shop: "Oomishoota", custom: "Makaa addaa",
+      hint: "Suuraa tuqaatii akkamitti akka qophaa'u ilaalaa.",
       empty: "Gaarii kee duwwaadha. + tuqii ajajaa.", total: "Waliigala", kg: "kiiloo",
       name: "Maqaa", phone: "Lakkoofsa bilbilaa", addr: "Teessoo (magaalaa, naannoo)", send: "Ajaja ergi",
       customHelp: "Makaa barbaaddan barreessaa. Fakkeenyaaf, ciree ykn ganfoo, atmiit fi qamadii maal fi kiiloo meeqa. Gatii isiniif himna.",
@@ -121,10 +137,12 @@
       okOrder: "Ajajni keessan nu ga'eera. Oomishni yoo jiraate sa'aatii tokko keessatti bilbilaan ykn Telegiraamiin isin beeksifna.",
       okCustom: "Gaaffiin keessan nu ga'eera. Gatii bilbilaan ykn Telegiraamiin isiniif himna.",
       err: "Dhiifama, hin ergamne. Maaloo irra deebi'aa yaalaa.", needFields: "Maaloo maqaa, bilbila fi teessoo guutaa.",
+      badPhone: "Lakkoofsi bilbilaa 09 ykn 07 jalqabee lakkoofsa 10 ta'uu qaba.",
       footer: "Fiichee • Muuna Baltina"
     },
     en: {
       tagline: "Pure homemade baltina", per: "birr per kilo", shop: "Products", custom: "Custom mix",
+      hint: "Tap a picture to see how it is prepared.",
       empty: "Your cart is empty. Tap + to add.", total: "Total", kg: "kg",
       name: "Name", phone: "Phone number", addr: "Address (town, area)", send: "Send order",
       customHelp: "Describe the mix you need, for example for a new mother: which grains and how many kilos. We will tell you the price.",
@@ -132,6 +150,7 @@
       okOrder: "We got your order. If it is in stock we will tell you within one hour by phone or Telegram.",
       okCustom: "We got your request. We will tell you the price by phone or Telegram.",
       err: "Sorry, it was not sent. Please try again.", needFields: "Please fill in name, phone and address.",
+      badPhone: "The phone number must start with 09 or 07 and have 10 digits.",
       footer: "Fiche • Muna Baltina"
     }
   };
@@ -141,6 +160,10 @@
 
   function t(k) { return TEXT[lang][k]; }
 
+  function validPhone(p) {
+    return /^(09|07)[0-9]{8}$/.test(p);
+  }
+
   function setLang(l) {
     lang = l;
     document.documentElement.lang = l;
@@ -148,6 +171,7 @@
       document.getElementById("btn-" + x).className = (x === l) ? "active" : "";
     });
     document.getElementById("tagline").textContent = t("tagline");
+    document.getElementById("hint").textContent = t("hint");
     document.getElementById("tab-shop").textContent = t("shop");
     document.getElementById("tab-custom").textContent = t("custom");
     document.getElementById("lbl-name").textContent = t("name");
@@ -171,6 +195,34 @@
     document.getElementById("tab-custom").className = (name === "custom") ? "active" : "";
   }
 
+  function stageHtml(p) {
+    var grains = "";
+    for (var i = 0; i < 9; i++) {
+      var left = 22 + i * 7;
+      var delay = (i * 0.17).toFixed(2);
+      grains += '<div class="grain" style="left:' + left + '%;animation-delay:' + delay + 's"></div>';
+    }
+    return (
+      '<div class="sifter"></div>' + grains +
+      '<div class="pouch"><div class="fill"></div><div class="seal"></div></div>' +
+      '<img src="images/' + p.id + '.jpg" alt="" onerror="this.remove()">'
+    );
+  }
+
+  function playAnim(stage) {
+    if (stage.getAttribute("data-busy") === "1") { return; }
+    stage.setAttribute("data-busy", "1");
+    stage.classList.remove("sealed");
+    stage.classList.remove("playing");
+    void stage.offsetWidth;
+    stage.classList.add("playing");
+    setTimeout(function () { stage.classList.add("sealed"); }, 2000);
+    setTimeout(function () {
+      stage.classList.remove("playing");
+      stage.setAttribute("data-busy", "0");
+    }, 4200);
+  }
+
   function renderGrid() {
     var grid = document.getElementById("grid");
     grid.innerHTML = "";
@@ -179,7 +231,7 @@
       var card = document.createElement("div");
       card.className = "card";
       card.innerHTML =
-        '<div class="icon">' + p.icon + '</div>' +
+        '<div class="stage" style="--c:' + p.color + '" onclick="playAnim(this)">' + stageHtml(p) + '</div>' +
         '<div class="name">' + p[lang] + '</div>' +
         '<div class="price">' + p.price + ' ' + t("per") + '</div>' +
         '<div class="qty">' +
@@ -234,11 +286,6 @@
     var result = document.getElementById(resultId);
     var btn = document.getElementById(btnId);
     btn.disabled = true;
-    if (!ORDER_URL) {
-      result.innerHTML = '<div class="msg">' + t(okKey) + '</div>';
-      btn.disabled = false;
-      return;
-    }
     fetch(ORDER_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -257,8 +304,13 @@
     var name = document.getElementById("f-name").value.trim();
     var phone = document.getElementById("f-phone").value.trim();
     var addr = document.getElementById("f-addr").value.trim();
+    var out = document.getElementById("cartResult");
     if (!name || !phone || !addr) {
-      document.getElementById("cartResult").innerHTML = '<div class="msg err">' + t("needFields") + '</div>';
+      out.innerHTML = '<div class="msg err">' + t("needFields") + '</div>';
+      return;
+    }
+    if (!validPhone(phone)) {
+      out.innerHTML = '<div class="msg err">' + t("badPhone") + '</div>';
       return;
     }
     var c = cartLines();
@@ -270,8 +322,13 @@
     var text = document.getElementById("c-text").value.trim();
     var name = document.getElementById("c-name").value.trim();
     var phone = document.getElementById("c-phone").value.trim();
+    var out = document.getElementById("customResult");
     if (!text || !name || !phone) {
-      document.getElementById("customResult").innerHTML = '<div class="msg err">' + t("needFields") + '</div>';
+      out.innerHTML = '<div class="msg err">' + t("needFields") + '</div>';
+      return;
+    }
+    if (!validPhone(phone)) {
+      out.innerHTML = '<div class="msg err">' + t("badPhone") + '</div>';
       return;
     }
     post({ type: "custom", name: name, phone: phone, text: text, lang: lang },
